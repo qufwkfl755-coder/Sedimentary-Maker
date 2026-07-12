@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>지구 퇴적암 공장 (Sedimentary Rock Factory)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap');
+    body {
+      font-family: 'Nanum Gothic', sans-serif;
+    }
+    .title-font {
+      font-family: 'Jua', sans-serif;
+    }
+    /* 쉐이크 애니메이션 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.2s ease-in-out 2;
+    }
+    /* 빔/스캐너 애니메이션 */
+    @keyframes scan {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+    .scanner-line {
+      animation: scan 3s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-amber-500 selection:text-white">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-slate-900 border-b border-slate-800 py-4 px-6 shadow-md z-10">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <span class="text-3xl">🌋</span>
+        <h1 class="text-2xl md:text-3xl title-font text-amber-400 tracking-wider">지구 퇴적암 공장 <span class="text-slate-400 text-lg md:text-xl font-normal">Sedimentary Rock Factory v1.8</span></h1>
+      </div>
+      <div id="classroom-sound" class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full border border-slate-700 flex items-center space-x-1.5 cursor-pointer hover:bg-slate-700 transition" onclick="toggleMute()">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden md:inline">교실 사운드 ON</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-grow max-w-5xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center items-center">
+    
+    <!-- [INTRO SCREEN] 암석 미션 선택 -->
+    <div id="screen-intro" class="w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-6 md:p-10 shadow-2xl text-center space-y-8">
+      <div class="space-y-3">
+        <span class="inline-block bg-amber-500/10 text-amber-400 border border-amber-500/30 text-sm font-bold px-3 py-1 rounded-full">중2 지권의 변화: 퇴적암 편</span>
+        <h2 class="text-3xl md:text-5xl title-font text-slate-100">퇴적암 공장에 오신 것을 환영합니다!</h2>
+        <p class="text-slate-400 text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+          자리에 앉은 과학 탐정 대원 여러분! 필요한 전용 알갱이만을 쏙쏙 골라 모으고, 강력하게 압축하여 나만의 멋진 퇴적암을 탄생시켜 보세요!
+        </p>
+      </div>
+
+      <!-- 시각적 비유 박스 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto text-left">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center space-x-4">
+          <span class="text-4xl">🍫</span>
+          <div>
+            <h4 class="font-bold text-amber-400 text-lg">퇴적암 = 시리얼 바</h4>
+            <p class="text-sm text-slate-400">자갈, 모래, 진흙 등 여러 알갱이가 차곡차곡 쌓여 줄무늬(층리)를 이루고 굳어 생겨요!</p>
+          </div>
+        </div>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center space-x-4">
+          <span class="text-4xl">🦴</span>
+          <div>
+            <h4 class="font-bold text-teal-400 text-lg">화석 = 쏙 끼어든 초코칩</h4>
+            <p class="text-sm text-slate-400">알갱이들이 단단히 쌓이는 도중에 생물의 사체나 흔적이 파묻히면 화석이 된답니다!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-center max-w-4xl mx-auto border-b border-slate-800 pb-3 gap-3">
+          <h3 class="text-xl font-bold text-slate-300">오늘 제작할 도전 암석 미션을 선택하세요!</h3>
+          <button onclick="showRankingModal()" class="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/40 text-sm font-bold px-4 py-2 rounded-xl transition flex items-center space-x-2">
+            <span>🏆</span> <span>명예의 전당 보기</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+          
+          <!-- 역암 미션 -->
+          <button onclick="startMission('conglomerate')" class="group bg-slate-950 hover:bg-amber-950/40 border-2 border-slate-800 hover:border-amber-500 rounded-xl p-4 text-left transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-2xl">🪨</span>
+                <span class="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-bold">자갈 중심</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-100 group-hover:text-amber-400 transition mb-1">역암 만들기</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">입자가 크고 묵직한 자갈 알갱이를 20개 모아 만듭니다.</p>
+            </div>
+            <span class="mt-4 text-xs text-amber-500 font-bold group-hover:translate-x-1 transition inline-flex items-center">제작 착수 &rarr;</span>
+          </button>
+
+          <!-- 사암 미션 -->
+          <button onclick="startMission('sandstone')" class="group bg-slate-950 hover:bg-yellow-950/40 border-2 border-slate-800 hover:border-yellow-500 rounded-xl p-4 text-left transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-2xl">🟡</span>
+                <span class="text-xs bg-yellow-500/20 text-yellow-400 px-2.5 py-0.5 rounded font-bold">모래 중심</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-100 group-hover:text-yellow-400 transition mb-1">사암 만들기</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">바닷가나 호숫가에 가장 흔히 깔리는 모래를 20개 모아 만듭니다.</p>
+            </div>
+            <span class="mt-4 text-xs text-yellow-500 font-bold group-hover:translate-x-1 transition inline-flex items-center">제작 착수 &rarr;</span>
+          </button>
+
+          <!-- 이암 미션 -->
+          <button onclick="startMission('shale')" class="group bg-slate-950 hover:bg-orange-950/40 border-2 border-slate-800 hover:border-orange-500 rounded-xl p-4 text-left transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-2xl">🟤</span>
+                <span class="text-xs bg-orange-500/20 text-orange-400 px-2.5 py-0.5 rounded font-bold">진흙 중심</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-100 group-hover:text-orange-400 transition mb-1">이암 만들기</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">가장 입자가 가늘고 부드러운 고운 진흙을 20개 모아 만듭니다.</p>
+            </div>
+            <span class="mt-4 text-xs text-orange-500 font-bold group-hover:translate-x-1 transition inline-flex items-center">제작 착수 &rarr;</span>
+          </button>
+
+          <!-- 석회암 미션 -->
+          <button onclick="startMission('limestone')" class="group bg-slate-950 hover:bg-emerald-950/40 border-2 border-slate-800 hover:border-emerald-500 rounded-xl p-4 text-left transition transform hover:-translate-y-1 shadow-md flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-2xl">🐚</span>
+                <span class="text-xs bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded font-bold">조개 중심</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-100 group-hover:text-emerald-400 transition mb-1">석회암 만들기</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">따뜻한 바다의 예쁜 조개껍데기나 산호를 20개 모아 만듭니다.</p>
+            </div>
+            <span class="mt-4 text-xs text-emerald-400 font-bold group-hover:translate-x-1 transition inline-flex items-center">제작 착수 &rarr;</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- [STAGE 1] 알갱이 분류 레이스 -->
+    <div id="screen-stage1" class="hidden w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-4 md:p-6 shadow-2xl flex flex-col space-y-4">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-800 pb-3 gap-2">
+        <div>
+          <span class="bg-amber-500 text-slate-950 text-xs font-black px-2.5 py-1 rounded">STAGE 1: 알갱이 분류 레이스</span>
+          <h2 class="text-xl md:text-2xl font-bold text-slate-100 mt-1">목표 알갱이를 정확하게 수집하세요!</h2>
+        </div>
+        <!-- 선택한 목표 암석과 수집할 알갱이가 모두 표시되는 상세 지표창 구성 -->
+        <div class="text-sm bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg flex items-center space-x-2">
+          <span class="text-slate-400">목표 암석:</span>
+          <span id="stage1-rock-badge" class="font-bold text-emerald-400">사암</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-slate-400">수집 목표:</span>
+          <span id="stage1-target-badge" class="font-bold text-amber-400">모래</span>
+        </div>
+      </div>
+
+      <!-- 게임 인스트럭션 & 상태 바 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-400 text-xs">수집 목표 알갱이</span>
+          <span id="collect-progress-text" class="font-bold text-lg text-emerald-400">0 / 20 개</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-400 text-xs">공룡 뼈 화석 상태</span>
+          <span id="fossil-status-badge" class="text-xs bg-slate-800 text-slate-400 px-2 py-1 rounded font-bold">미발견 🚫</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-400 text-xs">요원 남은 목숨</span>
+          <span id="lives-display" class="font-bold text-lg text-red-500 tracking-wider">❤️❤️❤️</span>
+        </div>
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex justify-between items-center">
+          <span class="text-slate-400 text-xs">현재 게임 점수</span>
+          <span id="score-display" class="font-bold text-lg text-yellow-400">1000</span>
+        </div>
+      </div>
+
+      <!-- 경고문구 바 -->
+      <div class="bg-red-950/40 border border-red-900/30 px-4 py-2.5 rounded-lg text-xs md:text-sm text-red-300 flex items-center space-x-2">
+        <span>⚠️</span>
+        <p class="font-bold">
+          <span class="text-amber-400">규칙 안내:</span> 1초에 1점씩 줄어들어요! 다른 알갱이를 받으면 점수가 <span class="underline text-yellow-400 font-extrabold">50점 감점</span>되고, <span class="underline text-red-400 font-extrabold">용암</span>을 받으면 목숨이 차감됩니다!
+        </p>
+      </div>
+
+      <!-- 캔버스 컨테이너 (스마트보드 터치 버튼 포함) -->
+      <div class="relative w-full aspect-[16/9] max-h-[400px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex flex-col justify-between">
+        
+        <!-- 대화면 알림 텍스트 오버레이 -->
+        <div id="game-overlay-msg" class="absolute inset-0 bg-black/80 flex flex-col justify-center items-center z-10 transition-opacity duration-300">
+          <span class="text-6xl mb-3 animate-bounce">🕹️</span>
+          <h3 class="text-2xl font-black text-amber-400 mb-1 text-center">수집 레이스를 준비하세요!</h3>
+          <p class="text-slate-300 text-sm max-w-md text-center px-4 leading-relaxed mb-4">
+            목표물만 골라 바구니에 담아보세요! (자갈/모래/진흙/조개 단어가 완전히 고루 떨어집니다. 목표가 아닌 다른 단어를 받으면 50점 감점!)
+          </p>
+          <button onclick="startGameLoop()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-lg px-8 py-3 rounded-xl transition shadow-lg">수집 레이스 시작!</button>
+        </div>
+
+        <!-- 게임 오버 (실패) 오버레이 -->
+        <div id="game-fail-overlay" class="hidden absolute inset-0 bg-black/95 flex flex-col justify-center items-center z-20 transition-opacity duration-300">
+          <span class="text-6xl mb-3 animate-bounce">💥</span>
+          <h3 class="text-2xl font-black text-red-500 mb-1 text-center">장비 고장! 수집 미션 실패!</h3>
+          <p class="text-slate-300 text-sm max-w-md text-center px-4 leading-relaxed mb-4">
+            '용암' 단어에 너무 많이 충돌하여 수집 도구가 고장났습니다. 다시 도전해 보세요!
+          </p>
+          <button onclick="retryStage1()" class="bg-red-500 hover:bg-red-600 text-white font-extrabold text-lg px-8 py-3 rounded-xl transition shadow-lg">미션 다시 도전하기</button>
+        </div>
+
+        <!-- 캔버스 본체 -->
+        <canvas id="game-canvas" class="w-full h-full block"></canvas>
+
+        <!-- 스마트보드 전용 터치 조작부 (하단 좌우 큰 버튼) -->
+        <div class="absolute bottom-4 left-0 right-0 px-4 flex justify-between pointer-events-none z-10">
+          <button id="btn-move-left" class="pointer-events-auto w-24 h-16 bg-slate-800/80 active:bg-slate-700/90 border-2 border-slate-700 active:scale-95 text-white font-bold rounded-xl flex items-center justify-center shadow-lg transition select-none">
+            <span class="text-2xl">◀ 좌측</span>
+          </button>
+          <button id="btn-move-right" class="pointer-events-auto w-24 h-16 bg-slate-800/80 active:bg-slate-700/90 border-2 border-slate-700 active:scale-95 text-white font-bold rounded-xl flex items-center justify-center shadow-lg transition select-none">
+            <span class="text-2xl">우측 ▶</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-xs text-slate-500">
+        * 스마트폰/태블릿 터치 시 하단 ◀ ▶ 버튼을 누르거나, 키보드 좌우 방향키(&larr;, &rarr;)로 바구니를 움직일 수 있습니다.
+      </div>
+    </div>
+
+    <!-- [STAGE 2] 다지기 & 단단하게 굳히기 -->
+    <div id="screen-stage2" class="hidden w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-6 shadow-2xl flex flex-col space-y-6">
+      <div class="border-b border-slate-800 pb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+        <div>
+          <span class="bg-indigo-500 text-white text-xs font-black px-2.5 py-1 rounded">STAGE 2: 다지기 & 단단하게 굳히기</span>
+          <h2 class="text-2xl font-bold text-slate-100 mt-1">지구 압축 프레스! 타이밍에 맞춰 밟으세요!</h2>
+        </div>
+        <!-- Stage 2 상단 보드에도 내가 현재 작업 중인 목표 암석 배지를 명확하게 표시 -->
+        <div class="text-sm bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-wrap gap-2 md:space-x-4 items-center">
+          <span>목표 암석: <span id="stage2-rock-badge" class="font-bold text-emerald-400">사암</span></span>
+          <span class="text-slate-700 hidden md:inline">|</span>
+          <span>압축 성공 게이지: <span id="compaction-success-count" class="font-bold text-indigo-400">0 / 3 회</span></span>
+          <span class="text-slate-700 hidden md:inline">|</span>
+          <span>누적 점수: <span id="stage2-score" class="font-bold text-yellow-400">1000</span></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <!-- 컵 비주얼 (실시간으로 줄무늬 층리가 생기는 그래픽) -->
+        <div class="bg-slate-950 rounded-xl p-6 border border-slate-800 flex flex-col items-center justify-center min-h-[300px] relative">
+          <div class="text-center mb-4 z-10">
+            <h4 class="text-sm font-bold text-slate-400">지하 깊은 곳의 퇴적실린더</h4>
+            <p class="text-xs text-slate-500">지구의 위아래 압력으로 알갱이가 조밀하게 다져집니다!</p>
+          </div>
+          
+          <!-- 피스톤 압축기 시각 효과 -->
+          <div class="w-full max-w-[200px] border-x-4 border-b-4 border-slate-700 h-[220px] rounded-b-xl relative flex flex-col justify-end overflow-hidden bg-slate-900 shadow-inner">
+            <!-- 위쪽 피스톤 쇠기둥 -->
+            <div id="presser-piston" class="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-slate-500 to-slate-400 border-b-8 border-slate-300 transition-all duration-300" style="transform: translateY(0px);">
+              <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-slate-700 text-xs font-extrabold uppercase tracking-widest">Earth Press</div>
+            </div>
+            
+            <!-- 아래 쌓인 지층 알갱이/층리 그래픽 -->
+            <div id="rock-cylinder-contents" class="w-full transition-all duration-500" style="height: 140px;">
+              <!-- 동적으로 층리 혹은 다닥다닥 알갱이가 렌더링됨 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 타이밍 미터 컨트롤러 -->
+        <div class="space-y-6 flex flex-col justify-center">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center space-y-2">
+            <span class="text-xs text-slate-400 font-bold uppercase tracking-wider block">압축 작동 타이밍 가이드</span>
+            <p class="text-lg text-slate-200 font-bold leading-relaxed">
+              화살표가 <span class="text-emerald-400 font-black">녹색 중앙 구역</span>에 정확히 들어오는 타이밍에 맞춰 압축 버튼을 정확히 눌러주세요!
+            </p>
+          </div>
+
+          <!-- 게이지 바 실물 -->
+          <div class="relative w-full h-8 bg-slate-950 rounded-full border-2 border-slate-800 overflow-hidden">
+            <!-- 양쪽 노랑 존 (Good) -->
+            <div class="absolute inset-y-0 left-[20%] right-[20%] bg-yellow-500/20"></div>
+            <!-- 중앙 녹색 존 (Perfect) -->
+            <div class="absolute inset-y-0 left-[42%] right-[42%] bg-emerald-500/30 border-x-2 border-emerald-400/40 flex items-center justify-center">
+              <span class="text-[10px] text-emerald-400 font-bold tracking-widest hidden md:inline">PERFECT</span>
+            </div>
+            <!-- 움직이는 포인터 바늘 -->
+            <div id="timing-pointer" class="absolute top-0 bottom-0 w-2.5 bg-gradient-to-b from-amber-400 to-red-500 shadow-lg transition-all duration-75" style="left: 0%;"></div>
+          </div>
+
+          <!-- 압축 작동 거대 슛 버튼 -->
+          <button id="btn-compact-action" onclick="tryCompaction()" class="w-full py-6 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 hover:from-amber-600 hover:to-yellow-600 font-black text-3xl rounded-2xl shadow-xl transition transform active:scale-95 uppercase tracking-wider focus:outline-none focus:ring-4 focus:ring-amber-400 select-none">
+            🌍 지구 압축 밟기! (클릭/스페이스바)
+          </button>
+
+          <!-- 콤보/성공 판정 결과 텍스트 -->
+          <div id="compaction-feedback" class="text-center text-xl font-bold h-8 transition-all text-slate-400">
+            타이밍을 준비하세요...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [STAGE 3] 최종 암석 판별 및 보고 -->
+    <div id="screen-stage3" class="hidden w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-6 shadow-2xl flex flex-col space-y-6">
+      <div class="border-b border-slate-800 pb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+        <div>
+          <span class="bg-emerald-500 text-slate-950 text-xs font-black px-2.5 py-1 rounded">STAGE 3: 최종 스캔 및 감정 보고</span>
+          <h2 class="text-2xl font-bold text-slate-100 mt-1">완성된 암석의 과학적 특징을 찾아 전송하라!</h2>
+        </div>
+        <!-- Stage 3 감정 확인 단계에서도 상단 정보 영역에 내가 생성한 퇴적암 종류 고정 노출 -->
+        <div class="text-sm bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-lg flex flex-wrap gap-2 md:space-x-4 items-center">
+          <span>감정 암석: <span id="stage3-rock-badge" class="font-bold text-emerald-400">사암</span></span>
+          <span class="text-slate-700 hidden md:inline">|</span>
+          <span>누적 점수: <span id="stage3-score" class="font-bold text-yellow-400">1000</span></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <!-- 가상 입체 홀로그램 암석 스캐너 -->
+        <div class="bg-slate-950 rounded-xl p-6 border-2 border-emerald-500/20 relative flex flex-col justify-center items-center min-h-[300px] overflow-hidden">
+          
+          <!-- 레이저 스캐너 애니메이션 라인 -->
+          <div class="absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_10px_rgba(52,211,153,1)] scanner-line z-10 font-bold tracking-widest"></div>
+          
+          <div class="text-center z-10 mb-4">
+            <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-400/30 text-xs px-2.5 py-1 rounded font-bold">암석 분광 스캐너 작동 중</span>
+          </div>
+
+          <!-- 최종 탄생한 완성 암석 모습 (2D 벡터 렌더링) -->
+          <div id="scanned-rock-viewer" class="w-full bg-slate-950 rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden">
+            <!-- 동적으로 지층 알갱이 크기 차이와 줄무늬가 렌더링됨 -->
+          </div>
+
+          <!-- 암석 정밀 스펙 요약 수치 -->
+          <div class="mt-4 text-center space-y-1 z-10">
+            <div class="text-xs text-slate-400 font-mono">ROCK DATA: <span id="rock-data-type">SANDSTONE</span></div>
+            <div class="text-sm text-slate-200" id="scan-description-text">모래 입자가 오랜 다져짐으로 나란한 층리가 선명합니다.</div>
+          </div>
+        </div>
+
+        <!-- 최종 사지선다 정답 퀴즈 영역 -->
+        <div class="space-y-4 flex flex-col justify-center">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1">
+            <span class="text-emerald-400 font-bold text-xs uppercase block">🚨 암석 단면 분석 미션</span>
+            <h3 class="text-lg font-bold text-slate-200">
+              화면의 암석 단면을 꼼꼼하게 분석하고, 이 암석의 정확한 <span class="text-amber-400">생성원인 + 특징 조합</span>을 가진 카드를 선택해 주세요!
+            </h3>
+          </div>
+
+          <!-- 사지선다 버튼 리스트 -->
+          <div id="quiz-options-container" class="space-y-2.5">
+            <!-- 동적으로 버튼 4개가 생성됨 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [OUTRO SCREEN] 미션 클리어 축하 및 도장 획득 -->
+    <div id="screen-outro" class="hidden w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-8 shadow-2xl text-center space-y-6">
+      <div class="space-y-2">
+        <span class="text-7xl block animate-bounce">🏆</span>
+        <h2 class="text-4xl title-font text-emerald-400">미션 클리어! 지구 퇴적암 전문가 등극!</h2>
+        <p class="text-slate-400 max-w-xl mx-auto text-sm md:text-base">
+          수집, 다지기, 단단하게 굳히기의 퇴적 공정을 완벽하게 클리어했습니다! 지구 내부의 위대한 힘을 증명한 과학 탐정 대원에게 통과 도장을 수여합니다!
+        </p>
+      </div>
+
+      <!-- 최종 결과 리포트 박스 -->
+      <div class="bg-slate-950 p-6 rounded-2xl max-w-lg mx-auto border border-slate-800 text-left space-y-4 shadow-inner">
+        <h4 class="text-center text-lg font-bold text-slate-200 tracking-wider border-b border-slate-800 pb-2">지질 암석 생성 확인 보고서</h4>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="text-slate-400">만들어낸 암석:</div>
+          <div id="report-rock-name" class="font-bold text-amber-400 text-right">사암 (Sandstone)</div>
+          
+          <div class="text-slate-400">핵심 구성 알갱이:</div>
+          <div id="report-particle-type" class="font-bold text-slate-200 text-right">주로 모래 알갱이</div>
+          
+          <div class="text-slate-400">발견된 줄무늬:</div>
+          <div id="report-stripe-type" class="font-bold text-emerald-400 text-right">차곡차곡 일자 줄무늬 (층리)</div>
+          
+          <div class="text-slate-400">화석 포함 여부:</div>
+          <div id="report-fossil-included" class="font-bold text-teal-400 text-right">공룡 뼈 화석 포함됨 (🦴)</div>
+
+          <div class="text-slate-400 border-t border-slate-800/80 pt-2 font-bold flex items-center">✨ 최종 획득 점수:</div>
+          <div id="report-score" class="font-bold text-yellow-400 text-right border-t border-slate-800/80 pt-2 text-base">0 점</div>
+        </div>
+
+        <!-- 랭킹 실시간 온라인 등록 입력 폼 -->
+        <div id="score-submit-container" class="border-t border-slate-800/80 pt-4 mt-2 space-y-3">
+          <p class="text-sm text-slate-300 font-bold text-center flex items-center justify-center space-x-1">
+            <span>🏆</span> <span>이름을 등록해 명예의 전당에 도전해 보세요!</span>
+          </p>
+          <div class="flex gap-2">
+            <input id="player-name-input" type="text" placeholder="이름 또는 모둠명 입력" class="flex-grow bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition" maxlength="8">
+            <button onclick="submitScore()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black px-5 py-2 rounded-xl text-sm transition shadow-lg shrink-0">등록하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-3 justify-center max-w-md mx-auto pt-4">
+        <button onclick="restartGame()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-4 rounded-xl shadow-lg transition">다른 암석 설계하기 (처음으로)</button>
+        <button onclick="goToOutroLesson()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold py-4 rounded-xl border border-slate-700 transition" id="lesson-reveal-btn">5분 마법의 질문 보기</button>
+      </div>
+    </div>
+
+    <!-- [OUTRO LESSON] 수업 디브리핑 질문 모달 -->
+    <div id="screen-lesson" class="hidden w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-8 shadow-2xl text-center space-y-6">
+      <h3 class="text-3xl title-font text-amber-400">🎓 지구 과학수사대 마지막 배움 질문</h3>
+      <p class="text-slate-300 max-w-2xl mx-auto leading-relaxed text-sm md:text-base">
+        암석을 완성한 암석 전문가 대원 여러분, 다음 질문을 보고 생각을 이야기해 봅시다.
+      </p>
+
+      <div class="max-w-3xl mx-auto space-y-4 text-left">
+        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-2">
+          <h4 class="font-black text-amber-300 flex items-center space-x-2">
+            <span class="bg-amber-400 text-slate-950 text-xs w-5 h-5 rounded-full inline-flex items-center justify-center font-bold">1</span>
+            <span>왜 퇴적암에선 일자 줄무늬(층리)가 나타날까요?</span>
+          </h4>
+          <p class="text-sm text-slate-400 leading-relaxed pl-7">
+            물속이나 바닥에 자갈, 모래, 진흙 등 종류와 크기가 다른 퇴적물들이 오랜 시간 동안 다른 시기에 <strong class="text-slate-200">차곡차곡 나란하게 쌓였기 때문에</strong> 층층이 무늬가 나타납니다.
+          </p>
+        </div>
+
+        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-2">
+          <h4 class="font-black text-amber-300 flex items-center space-x-2">
+            <span class="bg-amber-400 text-slate-950 text-xs w-5 h-5 rounded-full inline-flex items-center justify-center font-bold">2</span>
+            <span>왜 마그마가 식은 암석과 달리 퇴적암에서만 화석이 보일까요?</span>
+          </h4>
+          <p class="text-sm text-slate-400 leading-relaxed pl-7">
+            마그마나 변성암은 온도가 수천 도에 달해 생물의 흔적이 다 녹고 찌그러지지만, 퇴적암은 그냥 <strong class="text-slate-200">비교적 차가운 물 밑바닥에서 덮이고 다져져서 굳기 때문에</strong> 흔적이 고스란히 보존될 수 있습니다.
+          </p>
+        </div>
+
+        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-2">
+          <h4 class="font-black text-amber-300 flex items-center space-x-2">
+            <span class="bg-amber-400 text-slate-950 text-xs w-5 h-5 rounded-full inline-flex items-center justify-center font-bold">3</span>
+            <span>퇴적암의 알갱이 크기는 어떤 차이가 있을까요?</span>
+          </h4>
+          <p class="text-sm text-slate-400 leading-relaxed pl-7">
+            자갈이 많이 섞여 가장 알갱이가 크고 거친 암석은 <strong class="text-slate-200">역암</strong>, 주로 거친 모래알로 이루어진 암석은 <strong class="text-slate-200">사암</strong>, 눈에 보이지 않을 만큼 고운 진흙으로 굳은 것은 <strong class="text-slate-200">이암</strong>이 됩니다. 조개껍데기 같은 유해가 굳으면 <strong class="text-slate-200">석회암</strong>이 되지요!
+          </p>
+        </div>
+      </div>
+
+      <button onclick="restartGame()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-8 py-3 rounded-xl transition border border-slate-700">처음으로 가기</button>
+    </div>
+
+  </main>
+
+  <!-- [RANKING MODAL] 명예의 전당 랭킹 모달 -->
+  <div id="ranking-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl relative">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="text-2xl title-font text-yellow-400 flex items-center space-x-2">
+          <span>🏆</span> <span>명예의 전당 (Top 10)</span>
+        </h3>
+        <button onclick="closeRankingModal()" class="text-slate-400 hover:text-white text-3xl font-light">&times;</button>
+      </div>
+      
+      <!-- 랭킹 목록 스크롤 보드 -->
+      <div id="ranking-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+        <p class="text-center text-slate-500 py-6 text-sm">기록 데이터를 불러오는 중...</p>
+      </div>
+
+      <button onclick="closeRankingModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3 rounded-xl transition">창 닫기</button>
+    </div>
+  </div>
+
+  <!-- [TOAST ALERTS] 전용 세련된 토스트 알림창 -->
+  <div id="toast-message" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-slate-900/95 border-2 border-amber-500/30 text-amber-400 px-6 py-3.5 rounded-full text-sm font-bold shadow-2xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center space-x-2">
+    <span id="toast-icon">✨</span>
+    <span id="toast-text">알림 내용</span>
+  </div>
+
+  <!-- 하단 푸터 -->
+  <footer class="bg-slate-950 border-t border-slate-900 py-3 text-center text-xs text-slate-500">
+    &copy; 2026 게이미피케이션 수업 설계 도우미. Classroom Interactive Tool.
+  </footer>
+
+  <!-- 브라우저 내장 Web Audio Synth를 활용한 효과음 및 BGM 시스템 -->
+  <script>
+    let isMuted = false;
+
+    // BGM 오디오 컨텍스트 및 상태 변수
+    let bgmCtx = null;
+    let isBgmPlaying = false;
+    let nextNoteTime = 0.0;
+    let currentBgmStep = 0;
+    const lookAhead = 25.0; // 타이머 실행 간격 (ms)
+    const scheduleAheadTime = 0.1; // 스케줄 선행 시간 (sec)
+    let bgmTimer = null;
+
+    // 140 BPM A 마이너 기반 베이스라인 주파수
+    const bgmNotes = [
+      55.00,  55.00,  65.41,  55.00,  77.78,  73.42,  65.41,  58.27,
+      55.00,  55.00,  65.41,  55.00,  82.41,  77.78,  73.42,  65.41
+    ];
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      const btn = document.getElementById("classroom-sound");
+      const icon = document.getElementById("sound-icon");
+      if (isMuted) {
+        icon.innerText = "🔇";
+        btn.querySelector('span:last-child').innerText = "교실 사운드 OFF";
+        btn.classList.add("bg-red-950/20", "border-red-900/30", "text-red-400");
+        stopBGM();
+      } else {
+        icon.innerText = "🔊";
+        btn.querySelector('span:last-child').innerText = "교실 사운드 ON";
+        btn.classList.remove("bg-red-950/20", "border-red-900/30", "text-red-400");
+        
+        // 어떤 플레이 창이라도 활성화되어 있으면 사운드를 다시 켰을 때 BGM 즉시 재개
+        const inGame = !document.getElementById("screen-stage1").classList.contains("hidden") ||
+                       !document.getElementById("screen-stage2").classList.contains("hidden") ||
+                       !document.getElementById("screen-stage3").classList.contains("hidden");
+        if (inGame && typeof isGameOver !== 'undefined' && !isGameOver) {
+          startBGM();
+        }
+      }
+    }
+
+    function scheduleBgmNote(step, time) {
+      if (isMuted || !bgmCtx) return;
+
+      const osc = bgmCtx.createOscillator();
+      const gainNode = bgmCtx.createGain();
+      const filter = bgmCtx.createBiquadFilter();
+
+      osc.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(bgmCtx.destination);
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(bgmNotes[step], time);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(300, time);
+      filter.Q.setValueAtTime(4, time);
+
+      gainNode.gain.setValueAtTime(0, time);
+      gainNode.gain.linearRampToValueAtTime(0.12, time + 0.02);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+
+      osc.start(time);
+      osc.stop(time + 0.2);
+
+      if (step % 2 === 1) {
+        const tickOsc = bgmCtx.createOscillator();
+        const tickGain = bgmCtx.createGain();
+        const tickFilter = bgmCtx.createBiquadFilter();
+
+        tickOsc.connect(tickFilter);
+        tickFilter.connect(tickGain);
+        tickGain.connect(bgmCtx.destination);
+
+        tickOsc.type = 'triangle';
+        tickOsc.frequency.setValueAtTime(10000, time);
+
+        tickFilter.type = 'highpass';
+        tickFilter.frequency.setValueAtTime(7000, time);
+
+        tickGain.gain.setValueAtTime(0, time);
+        tickGain.gain.linearRampToValueAtTime(0.025, time + 0.005);
+        tickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+
+        tickOsc.start(time);
+        tickOsc.stop(time + 0.05);
+      }
+    }
+
+    function bgmScheduler() {
+      if (!isBgmPlaying) return;
+      while (nextNoteTime < bgmCtx.currentTime + scheduleAheadTime) {
+        scheduleBgmNote(currentBgmStep, nextNoteTime);
+        const secondsPerBeat = 60.0 / 140.0;
+        const secondsPerStep = secondsPerBeat / 2;
+        nextNoteTime += secondsPerStep;
+        currentBgmStep = (currentBgmStep + 1) % bgmNotes.length;
+      }
+      bgmTimer = setTimeout(bgmScheduler, lookAhead);
+    }
+
+    function startBGM() {
+      if (isMuted || isBgmPlaying) return;
+      try {
+        if (!bgmCtx) {
+          bgmCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (bgmCtx.state === 'suspended') {
+          bgmCtx.resume();
+        }
+        isBgmPlaying = true;
+        nextNoteTime = bgmCtx.currentTime;
+        currentBgmStep = 0;
+        bgmScheduler();
+      } catch (e) {
+        console.log("BGM Context initialization failed or requires user interaction first.", e);
+      }
+    }
+
+    function stopBGM() {
+      isBgmPlaying = false;
+      if (bgmTimer) {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function playAudioTone(type) {
+      if (isMuted) return;
+      try {
+        const ctxNode = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctxNode.createOscillator();
+        const gain = ctxNode.createGain();
+        osc.connect(gain);
+        gain.connect(ctxNode.destination);
+
+        if (type === 'click') {
+          osc.frequency.setValueAtTime(440, ctxNode.currentTime);
+          gain.gain.setValueAtTime(0.1, ctxNode.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctxNode.currentTime + 0.1);
+          osc.start();
+          osc.stop(ctxNode.currentTime + 0.1);
+        } else if (type === 'catch') {
+          osc.frequency.setValueAtTime(587.33, ctxNode.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctxNode.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.15, ctxNode.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctxNode.currentTime + 0.15);
+          osc.start();
+          osc.stop(ctxNode.currentTime + 0.15);
+        } else if (type === 'fossil') {
+          const now = ctxNode.currentTime;
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, index) => {
+            const o = ctxNode.createOscillator();
+            const g = ctxNode.createGain();
+            o.connect(g);
+            g.connect(ctxNode.destination);
+            o.frequency.setValueAtTime(freq, now + index * 0.08);
+            g.gain.setValueAtTime(0.1, now + index * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.01, now + index * 0.08 + 0.2);
+            o.start(now + index * 0.08);
+            o.stop(now + index * 0.08 + 0.2);
+          });
+        } else if (type === 'trap') {
+          osc.frequency.setValueAtTime(220, ctxNode.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(110, ctxNode.currentTime + 0.3);
+          gain.gain.setValueAtTime(0.2, ctxNode.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctxNode.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctxNode.currentTime + 0.3);
+        } else if (type === 'press-perfect') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(150, ctxNode.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(80, ctxNode.currentTime + 0.4);
+          gain.gain.setValueAtTime(0.3, ctxNode.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctxNode.currentTime + 0.4);
+          osc.start();
+          osc.stop(ctxNode.currentTime + 0.4);
+        } else if (type === 'buzzer') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(130, ctxNode.currentTime);
+          gain.gain.setValueAtTime(0.2, ctxNode.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctxNode.currentTime + 0.4);
+          osc.start();
+          osc.stop(ctxNode.currentTime + 0.4);
+        } else if (type === 'victory') {
+          const now = ctxNode.currentTime;
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((freq, index) => {
+            const o = ctxNode.createOscillator();
+            const g = ctxNode.createGain();
+            o.connect(g);
+            g.connect(ctxNode.destination);
+            o.frequency.setValueAtTime(freq, now + index * 0.1);
+            g.gain.setValueAtTime(0.15, now + index * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.4);
+            o.start(now + index * 0.1);
+            o.stop(now + index * 0.1 + 0.4);
+          });
+        }
+      } catch (e) {
+        console.log("Audio effect play blocked.");
+      }
+    }
+
+    // 모듈 스코프 바깥에 글로벌 변수 바인딩 제공용 하이브리드 연결
+    window.startBGM = startBGM;
+    window.stopBGM = stopBGM;
+    window.playAudioTone = playAudioTone;
+  </script>
+
+  <!-- Firebase 및 메인 게임 엔진 연동 스크립트 -->
+  <script type="module">
+    // Firebase CDN 모듈 가져오기
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 글로벌 환경 변수 가져오기 (RULE 1 & 3 관련 환경 구성)
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+      apiKey: "AIzaSyA2UDSBriOte7N6uucWZ-ao7_NBFVWTIxI", // 플레이 전용 토큰 대체용 빈 스트링 유지
+      authDomain: "sedimentary-rock-factory.firebaseapp.com",
+      projectId: "sedimentary-rock-factory",
+      storageBucket: "sedimentary-rock-factory.firebasestorage.app",
+      messagingSenderId: "177294885521",
+      appId: "1:177294885521:web:e4ff9c6d0b54adfbd5f530"
+       measurementId: "G-NF48JNN44L"
+    };
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sedimentary-rock-factory-game';
+
+    // Firebase 시스템 구동
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let rankingsList = [];
+
+    // 익명 Auth 연동 및 데이터 리스너 수립 (RULE 3)
+    const initAuthAndSync = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (e) {
+        console.error("Authentication init failed, retrying...", e);
+      }
+    };
+    initAuthAndSync();
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        // 실시간 랭킹 리스너 수립 (RULE 1)
+        syncRankings();
+      }
+    });
+
+    // 실시간 온라인 랭킹 수집 및 인메모리 정렬 기법 (RULE 2 관련 오버헤드 방지)
+    function syncRankings() {
+      if (!currentUser) return;
+      const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
+      
+      onSnapshot(rankingsCol, (snapshot) => {
+        rankingsList = [];
+        snapshot.forEach((doc) => {
+          rankingsList.push(doc.data());
+        });
+        // 자바스크립트 메모리 내 정렬 (RULE 2 수립)
+        rankingsList.sort((a, b) => b.score - a.score);
+        updateRankingUI();
+      }, (error) => {
+        console.error("Firestore sync failed: ", error);
+      });
+    }
+
+    // [RANKING UI RENDERER]
+    function updateRankingUI() {
+      const listContainer = document.getElementById("ranking-list");
+      listContainer.innerHTML = "";
+
+      const top10 = rankingsList.slice(0, 10);
+
+      if (top10.length === 0) {
+        listContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-sm">아직 등록된 요원 점수가 없습니다.<br>첫 번째 전당의 주인공이 되어 보세요! 🥇</p>`;
+        return;
+      }
+
+      top10.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "flex justify-between items-center bg-slate-950/60 border border-slate-800 p-3 rounded-xl";
+        
+        let rankBadge = `<span class="text-slate-400 font-bold text-sm w-6 text-center">${index + 1}</span>`;
+        if (index === 0) rankBadge = `🥇`;
+        else if (index === 1) rankBadge = `🥈`;
+        else if (index === 2) rankBadge = `🥉`;
+
+        row.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <span class="text-lg shrink-0">${rankBadge}</span>
+            <div>
+              <div class="font-extrabold text-slate-100">${escapeHtml(item.name)}</div>
+              <div class="text-[10px] text-slate-500 font-mono">제작 암석: ${item.rockType}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="font-black text-amber-400 font-mono text-base">${item.score}</span>
+            <span class="text-[10px] text-slate-500 ml-0.5">점</span>
+          </div>
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    // 토스트 팝업 띄우기 함수
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById("toast-message");
+      const icon = document.getElementById("toast-icon");
+      const text = document.getElementById("toast-text");
+      
+      icon.innerText = isSuccess ? "✨" : "⚠️";
+      text.innerText = msg;
+      
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 2500);
+    }
+
+    // 데이터 등록 로직
+    async function submitScore() {
+      const nameInput = document.getElementById("player-name-input");
+      const name = nameInput.value.trim();
+      
+      if (!name) {
+        showToast("탐정 이름을 입력해 주세요!", false);
+        return;
+      }
+
+      if (!currentUser) {
+        showToast("데이터베이스 연결 세션이 끊겼습니다. 다시 시도해 주세요.", false);
+        return;
+      }
+
+      try {
+        const submitBtn = document.querySelector("#score-submit-container button");
+        if (submitBtn) submitBtn.disabled = true;
+
+        const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
+        await addDoc(rankingsCol, {
+          name: name,
+          score: score,
+          rockType: rockQuestions[currentMission].name,
+          timestamp: Date.now()
+        });
+
+        showToast("명예의 전당에 성공적으로 등록되었습니다! 🎉");
+        document.getElementById("score-submit-container").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        showToast("랭킹 등록 중 네트워크 오류가 발생했습니다.", false);
+      }
+    }
+
+    function showRankingModal() {
+      playAudioTone('click');
+      document.getElementById("ranking-modal").classList.remove("hidden");
+    }
+
+    function closeRankingModal() {
+      playAudioTone('click');
+      document.getElementById("ranking-modal").classList.add("hidden");
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 전역 상태 정의
+    let currentMission = 'sandstone'; // conglomerate, sandstone, shale, limestone
+    let targetParticleName = '모래';
+    let targetParticleColor = '#eab308'; // yellow-500
+    let targetParticleEmoji = '🟡';
+    
+    // 게임 시스템 변수
+    let collectedCount = 0;
+    let requiredCount = 20; 
+    let hasFossil = false;
+    let isGameOver = false;
+    let lives = 3;
+    let score = 1000;
+    let scoreInterval = null;
+    let scoreFloatingTexts = [];
+
+    // 캔버스 관련
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+    let animationFrameId;
+    let basketX = 200;
+    const basketWidth = 70;
+    const basketHeight = 15;
+    let keys = {};
+    let particles = [];
+    
+    // 그림(이모지) 대신 떨어질 단어(word) 필드가 명시된 알갱이 데이터셋 구성
+    const particleTypes = [
+      { name: '자갈', word: '자갈', size: 18, color: '#a8a29e' },
+      { name: '모래', word: '모래', size: 18, color: '#eab308' },
+      { name: '진흙', word: '진흙', size: 18, color: '#ca8a04' },
+      { name: '조개', word: '조개', size: 18, color: '#34d399' },
+      { name: '화석', word: '화석', size: 19, color: '#cbd5e1' },
+      { name: '용암', word: '용암', size: 19, color: '#f87171' }
+    ];
+
+    // 스테이지 2 (압축 타이밍 관련)
+    let compactionSuccessCount = 0;
+    let pointerPosition = 0;
+    let pointerDirection = 1;
+    let pointerSpeed = 2.5;
+    let isPointerMoving = false;
+    let timingAnimationFrameId;
+
+    // 퀴즈 관련 데이터
+    const rockQuestions = {
+      conglomerate: {
+        name: '역암',
+        desc: '자갈이 주로 섞이고, 모래와 진흙이 틈을 메워 단단하게 다져진 퇴적암입니다.',
+        options: [
+          { text: "역암 | 자갈 중심 (알갱이 큼) | 층리 발견 | 공룡 뼈 화석 발견", correct: true, fossilRequired: true },
+          { text: "역암 | 자갈 중심 (알갱이 큼) | 층리 발견 | 화석 없음", correct: true, fossilRequired: false },
+          { text: "사암 | 모래 중심 (알갱이 중간) | 층리 발견 | 화석 없음", correct: false },
+          { text: "이암 | 진흙 중심 (알갱이 미세) | 층리 발견 | 화석 없음", correct: false },
+          { text: "화성암 | 마그마 냉각 | 줄무늬 없음 | 화석 없음", correct: false }
+        ]
+      },
+      sandstone: {
+        name: '사암',
+        desc: '주로 모래 알갱이가 물밑에서 긴 시간 차곡차곡 쌓이고 다져진 퇴적암입니다.',
+        options: [
+          { text: "사암 | 모래 중심 (알갱이 중간) | 층리 발견 | 공룡 뼈 화석 발견", correct: true, fossilRequired: true },
+          { text: "사암 | 모래 중심 (알갱이 중간) | 층리 발견 | 화석 없음", correct: true, fossilRequired: false },
+          { text: "이암 | 진흙 중심 (알갱이 미세) | 층리 발견 | 화석 없음", correct: false },
+          { text: "역암 | 자갈 중심 (알갱이 큼) | 층리 발견 | 화석 없음", correct: false },
+          { text: "석회암 | 조개껍데기 중심 | 층리 발달 | 화석 없음", correct: false }
+        ]
+      },
+      shale: {
+        name: '이암',
+        desc: '매우 고운 진흙이 아주 고요한 물 바닥에 서서히 가라앉아 굳어 만들어진 퇴적암입니다.',
+        options: [
+          { text: "이암 | 진흙 중심 (알갱이 미세) | 층리 발견 | 공룡 뼈 화석 발견", correct: true, fossilRequired: true },
+          { text: "이암 | 진흙 중심 (알갱이 미세) | 층리 발견 | 화석 없음", correct: true, fossilRequired: false },
+          { text: "역암 | 자갈 중심 (알갱이 큼) | 층리 발견 | 화석 발견", correct: false },
+          { text: "사암 | 모래 중심 (알갱이 중간) | 층리 발견 | 화석 없음", correct: false },
+          { text: "석회암 | 조개껍데기 중심 | 층리 발견 | 화석 없음", correct: false }
+        ]
+      },
+      limestone: {
+        name: '석회암',
+        desc: '주로 조개껍데기나 산호 등 석회 성분을 가진 생물 유해가 따뜻한 물 밑에 단단하게 쌓이고 압축된 퇴적암입니다.',
+        options: [
+          { text: "석회암 | 조개껍데기 중심 (유해) | 층리 발견 | 공룡 뼈 화석 발견", correct: true, fossilRequired: true },
+          { text: "석회암 | 조개껍데기 중심 (유해) | 층리 발견 | 화석 없음", correct: true, fossilRequired: false },
+          { text: "사암 | 모래 중심 (알갱이 중간) | 층리 발견 | 화석 없음", correct: false },
+          { text: "이암 | 진흙 중심 (알갱이 미세) | 층리 발견 | 화석 없음", correct: false },
+          { text: "역암 | 자갈 중심 (알갱이 큼) | 층리 발견 | 화석 없음", correct: false }
+        ]
+      }
+    };
+
+    // 뷰포트 설정 맞추기 및 캔버스 크기 동적 할당
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      if (basketX > canvas.width - basketWidth) {
+        basketX = canvas.width / 2;
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // 목숨 UI 업데이트
+    function updateLivesUI() {
+      const livesDisplay = document.getElementById("lives-display");
+      livesDisplay.innerHTML = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+      if (lives <= 1) {
+        livesDisplay.className = "font-bold text-lg text-red-500 animate-pulse";
+      } else {
+        livesDisplay.className = "font-bold text-lg text-red-500";
+      }
+    }
+
+    // [미션 시작 버튼 클릭]
+    function startMission(missionKey) {
+      playAudioTone('click');
+      currentMission = missionKey;
+      
+      let rockNameKo = '';
+      
+      // 타겟 속성 맵핑
+      if (missionKey === 'conglomerate') {
+        rockNameKo = '역암';
+        targetParticleName = '자갈';
+        targetParticleColor = '#a8a29e';
+        targetParticleEmoji = '자갈';
+        requiredCount = 20;
+      } else if (missionKey === 'sandstone') {
+        rockNameKo = '사암';
+        targetParticleName = '모래';
+        targetParticleColor = '#eab308';
+        targetParticleEmoji = '모래';
+        requiredCount = 20;
+      } else if (missionKey === 'shale') {
+        rockNameKo = '이암';
+        targetParticleName = '진흙';
+        targetParticleColor = '#ca8a04';
+        targetParticleEmoji = '진흙';
+        requiredCount = 20;
+      } else if (missionKey === 'limestone') {
+        rockNameKo = '석회암';
+        targetParticleName = '조개';
+        targetParticleColor = '#34d399'; // emerald-400
+        targetParticleEmoji = '조개';
+        requiredCount = 20;
+      }
+
+      // 상태 초기화
+      collectedCount = 0;
+      lives = 3;
+      score = 1000;
+      scoreFloatingTexts = [];
+      hasFossil = false;
+      isGameOver = false;
+      particles = [];
+
+      // 화면 전환
+      document.getElementById("screen-intro").classList.add("hidden");
+      document.getElementById("screen-stage1").classList.remove("hidden");
+      document.getElementById("game-fail-overlay").classList.add("hidden");
+      
+      // UI 배지 업데이트 (목표 암석 뱃지 실시간 맵핑 - 단어 중심 가로 단정 출력)
+      document.getElementById("stage1-rock-badge").innerText = rockNameKo;
+      document.getElementById("stage1-target-badge").innerHTML = `${targetParticleName}`;
+      document.getElementById("collect-progress-text").innerText = `0 / ${requiredCount} 개`;
+      document.getElementById("score-display").innerText = score;
+      updateLivesUI();
+      document.getElementById("fossil-status-badge").innerText = "미발견 🚫";
+      document.getElementById("fossil-status-badge").className = "text-xs bg-slate-800 text-slate-400 px-2 py-1 rounded font-bold";
+      
+      // 랭킹 입력 전송 폼 활성화 및 초기화
+      document.getElementById("score-submit-container").classList.remove("hidden");
+      const nameInput = document.getElementById("player-name-input");
+      if (nameInput) nameInput.value = "";
+      const submitBtn = document.querySelector("#score-submit-container button");
+      if (submitBtn) submitBtn.disabled = false;
+
+      // 캔버스 사이즈 맞추고 오버레이 띄우기
+      setTimeout(() => {
+        resizeCanvas();
+        document.getElementById("game-overlay-msg").classList.remove("opacity-0");
+        document.getElementById("game-overlay-msg").classList.remove("pointer-events-none");
+      }, 50);
+    }
+
+    // [STAG1 시작하기 클릭]
+    function startGameLoop() {
+      playAudioTone('click');
+      document.getElementById("game-overlay-msg").classList.add("opacity-0");
+      document.getElementById("game-overlay-msg").classList.add("pointer-events-none");
+      
+      basketX = canvas.width / 2 - basketWidth / 2;
+      isGameOver = false;
+      
+      // 수집 레이스 시작과 동시에 긴장감 넘치는 빠른 BGM 가동!
+      startBGM();
+
+      // 키보드 리스너 등록
+      window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('keyup', handleKeyUp);
+
+      // 스마트보드 터치식 이동 바인딩
+      setupTouchControls();
+
+      // 루프 시작
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      updateGame();
+
+      // 실시간 감점 타이머 구동 (1초에 1점씩 소멸)
+      if (scoreInterval) clearInterval(scoreInterval);
+      scoreInterval = setInterval(() => {
+        if (!isGameOver) {
+          score = Math.max(0, score - 1);
+          document.getElementById("score-display").innerText = score;
+        }
+      }, 1000);
+    }
+
+    // 스마트보드 터치 버튼 제어
+    let isMovingLeft = false;
+    let isMovingRight = false;
+    
+    function setupTouchControls() {
+      const leftBtn = document.getElementById("btn-move-left");
+      const rightBtn = document.getElementById("btn-move-right");
+
+      // 마우스/터치 다운
+      const startLeft = (e) => { e.preventDefault(); isMovingLeft = true; };
+      const stopLeft = (e) => { e.preventDefault(); isMovingLeft = false; };
+      const startRight = (e) => { e.preventDefault(); isMovingRight = true; };
+      const stopRight = (e) => { e.preventDefault(); isMovingRight = false; };
+
+      leftBtn.addEventListener('mousedown', startLeft);
+      leftBtn.addEventListener('mouseup', stopLeft);
+      leftBtn.addEventListener('mouseleave', stopLeft);
+      leftBtn.addEventListener('touchstart', startLeft);
+      leftBtn.addEventListener('touchend', stopLeft);
+
+      rightBtn.addEventListener('mousedown', startRight);
+      rightBtn.addEventListener('mouseup', stopRight);
+      rightBtn.addEventListener('mouseleave', stopRight);
+      rightBtn.addEventListener('touchstart', startRight);
+      rightBtn.addEventListener('touchend', stopRight);
+    }
+
+    function handleKeyDown(e) {
+      keys[e.key] = true;
+    }
+    function handleKeyUp(e) {
+      keys[e.key] = false;
+    }
+
+    // 수집 루프 업데이트
+    function updateGame() {
+      if (isGameOver) return;
+
+      // 1. 플레이어 조작 처리
+      const speed = 7;
+      if (keys['ArrowLeft'] || isMovingLeft) {
+        basketX -= speed;
+      }
+      if (keys['ArrowRight'] || isMovingRight) {
+        basketX += speed;
+      }
+
+      // 벽 경계값 예외 처리
+      if (basketX < 0) basketX = 0;
+      if (basketX > canvas.width - basketWidth) basketX = canvas.width - basketWidth;
+
+      // 2. 랜덤 낙하물 스폰 빈도 상향 (전체 알갱이 고루 스폰에 대응하여 화면 볼륨감 유지)
+      if (Math.random() < 0.055) {
+        spawnParticle();
+      }
+
+      // 3. 캔버스 지우기
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 4. 낙하 입자 업데이트 및 렌더링 (그림에서 텍스트 단어 기반 렌더링으로 수정)
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.y += p.speed;
+
+        // 화면 밖으로 나감
+        if (p.y > canvas.height) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        // 바구니 충돌 처리
+        if (p.y + p.size/2 >= canvas.height - basketHeight - 15 && 
+            p.y - p.size/2 <= canvas.height - 15 &&
+            p.x >= basketX && p.x <= basketX + basketWidth) {
+          
+          handleCatch(p);
+          particles.splice(i, 1);
+          continue;
+        }
+
+        // 예쁜 글로우(Neon Glow)와 테두리가 적용된 고품질 한글 단어 드로잉 로직
+        ctx.save();
+        ctx.font = `bold ${p.size}px 'Nanum Gothic', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        // 텍스트 네온 가독성 극대화 그림자 처리
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        
+        // 글씨 뒤의 검은색 테두리선으로 명암 대비 확보
+        ctx.strokeStyle = '#020617'; 
+        ctx.lineWidth = 4;
+        ctx.strokeText(p.word, p.x, p.y);
+        
+        // 메인 글씨 색상 칠하기
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.word, p.x, p.y);
+        ctx.restore();
+      }
+
+      // 5. 바구니 렌더링
+      ctx.fillStyle = '#64748b'; // slate-500
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(basketX, canvas.height - 25, basketWidth, basketHeight, 8);
+      } else {
+        ctx.rect(basketX, canvas.height - 25, basketWidth, basketHeight);
+      }
+      ctx.fill();
+      
+      // 바구니 안쪽 네온 가이드라인
+      ctx.strokeStyle = targetParticleColor;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // 바구니 중앙 타겟 단어 고정 표시 (이모지 대신 단어로 통일)
+      ctx.fillStyle = '#ffffff';
+      ctx.font = "bold 13px 'Nanum Gothic', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.fillText(targetParticleEmoji, basketX + basketWidth/2, canvas.height - 13);
+
+      // 6. 스코어 변동 플로팅 텍스트 렌더링
+      for (let i = scoreFloatingTexts.length - 1; i >= 0; i--) {
+        let ft = scoreFloatingTexts[i];
+        ft.y -= 1.2; 
+        ft.alpha -= 0.015; 
+        ctx.save();
+        ctx.font = "bold 24px 'Jua', sans-serif";
+        ctx.fillStyle = `rgba(${ft.color}, ${ft.alpha})`;
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+        if (ft.alpha <= 0) {
+          scoreFloatingTexts.splice(i, 1);
+        }
+      }
+
+      // 계속 루프
+      animationFrameId = requestAnimationFrame(updateGame);
+    }
+
+    // 자갈, 모래, 진흙, 조개 및 위험물(용암), 화석이 완벽한 균등 분포로 비 내리듯 스폰되는 로직
+    function spawnParticle() {
+      let selectedType;
+      const rand = Math.random();
+      
+      if (rand < 0.15) {
+        selectedType = particleTypes.find(t => t.name === '자갈');
+      } else if (rand < 0.30) {
+        selectedType = particleTypes.find(t => t.name === '모래');
+      } else if (rand < 0.45) {
+        selectedType = particleTypes.find(t => t.name === '진흙');
+      } else if (rand < 0.60) {
+        selectedType = particleTypes.find(t => t.name === '조개');
+      } else if (rand < 0.85) {
+        selectedType = particleTypes.find(t => t.name === '용암');
+      } else {
+        selectedType = particleTypes.find(t => t.name === '화석');
+      }
+
+      particles.push({
+        x: Math.random() * (canvas.width - 40) + 20,
+        y: -20,
+        speed: Math.random() * 2 + 3.2, 
+        ...selectedType
+      });
+    }
+
+    // 알갱이 바구니 골인 시
+    function handleCatch(particle) {
+      const standardIngredients = ['자갈', '모래', '진흙', '조개'];
+
+      if (particle.name === targetParticleName) {
+        // 올바른 타겟 수집
+        collectedCount++;
+        playAudioTone('catch');
+        document.getElementById("collect-progress-text").innerText = `${collectedCount} / ${requiredCount} 개`;
+        
+        // 미션 클리어 조건 충족 시
+        if (collectedCount >= requiredCount) {
+          endStage1(true);
+        }
+      } else if (particle.name === '화석') {
+        // 화석 발견! -> +20점 획득
+        hasFossil = true;
+        playAudioTone('fossil');
+        const badge = document.getElementById("fossil-status-badge");
+        badge.innerText = "발견 성공! 🦴";
+        badge.className = "text-xs bg-teal-500 text-slate-950 px-2.5 py-1 rounded-full font-bold animate-bounce";
+        
+        score += 20;
+        document.getElementById("score-display").innerText = score;
+        
+        // +20점 플로팅 연출 추가 (하늘색)
+        scoreFloatingTexts.push({
+          x: basketX + basketWidth / 2,
+          y: canvas.height - 40,
+          text: "+20",
+          color: "34, 211, 238",
+          alpha: 1.0
+        });
+      } else if (particle.name === '용암') {
+        // 용암 충돌 시 목숨만 차감!
+        lives--;
+        playAudioTone('trap');
+        updateLivesUI();
+        
+        // 화면 빨갛게 번쩍 흔들림 효과
+        canvas.classList.add("animate-shake");
+        setTimeout(() => canvas.classList.remove("animate-shake"), 400);
+
+        if (lives <= 0) {
+          endStage1(false); // 목숨 모두 소진하여 실패 종료
+        }
+      } else if (standardIngredients.includes(particle.name)) {
+        // 목표 이외의 오답 성분을 모았을 시, 목숨은 무사하지만 '점수 50점 감점' & '-50' 연출!
+        score = Math.max(0, score - 50);
+        document.getElementById("score-display").innerText = score;
+        playAudioTone('trap');
+        
+        // -50점 감점 플로팅 연출 추가 (빨간색)
+        scoreFloatingTexts.push({
+          x: basketX + basketWidth / 2,
+          y: canvas.height - 40,
+          text: "-50",
+          color: "239, 68, 68",
+          alpha: 1.0
+        });
+
+        // 수집 흔들림 연출
+        canvas.classList.add("animate-shake");
+        setTimeout(() => canvas.classList.remove("animate-shake"), 400);
+      }
+    }
+
+    // STAGE 1 완료 처리
+    function endStage1(success) {
+      isGameOver = true;
+      cancelAnimationFrame(animationFrameId);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      
+      // 감점 타이머 제거
+      if (scoreInterval) clearInterval(scoreInterval);
+
+      if (success) {
+        playAudioTone('victory');
+        setTimeout(() => {
+          document.getElementById("screen-stage1").classList.add("hidden");
+          document.getElementById("screen-stage2").classList.remove("hidden");
+          startStage2();
+        }, 1000);
+      } else {
+        playAudioTone('buzzer');
+        // 실패 시 BGM 정지
+        stopBGM();
+        // 실패 오버레이 보여주기
+        document.getElementById("game-fail-overlay").classList.remove("hidden");
+      }
+    }
+
+    // 스테이지 1 재시도
+    function retryStage1() {
+      startMission(currentMission);
+    }
+
+    // [STAGE 2] 압축 세팅
+    function startStage2() {
+      compactionSuccessCount = 0;
+      document.getElementById("compaction-success-count").innerText = `${compactionSuccessCount} / 3 회`;
+      document.getElementById("compaction-feedback").innerText = "타이밍 바를 지켜보며 타이밍을 맞추세요!";
+      document.getElementById("compaction-feedback").className = "text-center text-xl font-bold text-slate-400";
+      
+      // 누적 획득 점수 실시간 연동
+      document.getElementById("stage2-score").innerText = score + " 점";
+
+      // 목표 암석 이름 맵핑
+      let rockNameKo = '';
+      if (currentMission === 'conglomerate') rockNameKo = '역암';
+      else if (currentMission === 'sandstone') rockNameKo = '사암';
+      else if (currentMission === 'shale') rockNameKo = '이암';
+      else if (currentMission === 'limestone') rockNameKo = '석회암';
+      document.getElementById("stage2-rock-badge").innerText = rockNameKo;
+
+      // 실린더에 초기 무작위 알갱이 상태 드로잉
+      renderCylinderParticles(false);
+
+      isPointerMoving = true;
+      pointerPosition = 0;
+      pointerSpeed = currentMission === 'shale' ? 3.5 : (currentMission === 'sandstone' ? 2.5 : (currentMission === 'limestone' ? 2.8 : 1.8));
+      updateTimingPointer();
+
+      // 스페이스바를 누르면 압축 작동되도록 전역 리스너 추가
+      window.addEventListener('keydown', handleSpaceKey);
+    }
+
+    function handleSpaceKey(e) {
+      if (e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        tryCompaction();
+      }
+    }
+
+    // 포인터 바늘 루프
+    function updateTimingPointer() {
+      if (!isPointerMoving) return;
+
+      pointerPosition += pointerSpeed * pointerDirection;
+      if (pointerPosition >= 100) {
+        pointerPosition = 100;
+        pointerDirection = -1;
+      } else if (pointerPosition <= 0) {
+        pointerPosition = 0;
+        pointerDirection = 1;
+      }
+
+      document.getElementById("timing-pointer").style.left = `${pointerPosition}%`;
+      timingAnimationFrameId = requestAnimationFrame(updateTimingPointer);
+    }
+
+    // 컵속 실시간 실린더 암석 상태 렌더링
+    function renderCylinderParticles(isCompacted, stageCount = 0) {
+      const container = document.getElementById("rock-cylinder-contents");
+      container.innerHTML = "";
+
+      if (!isCompacted) {
+        let particleCount = 20;
+        let pColors = ['#475569', targetParticleColor, '#334155'];
+        if (hasFossil) pColors.push('#cbd5e1');
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "w-full h-full relative p-2 flex flex-wrap content-end justify-center gap-1.5 overflow-hidden";
+        
+        let sizeClass = 'w-4 h-4';
+        if (currentMission === 'conglomerate') {
+          sizeClass = 'w-7 h-7'; // 역암은 커다란 자갈
+          particleCount = 12;
+        } else if (currentMission === 'sandstone') {
+          sizeClass = 'w-3 h-3'; // 사암은 보통 모래
+          particleCount = 28;
+        } else if (currentMission === 'shale') {
+          sizeClass = 'w-1.5 h-1.5'; // 이암은 보이지 않는 아주 고운 진흙
+          particleCount = 50;
+        } else if (currentMission === 'limestone') {
+          sizeClass = 'w-4 h-4'; // 석회암 조개 알갱이
+          particleCount = 18;
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+          const p = document.createElement("div");
+          p.className = `rounded-full shadow-sm ${sizeClass}`;
+          p.style.backgroundColor = pColors[Math.floor(Math.random() * pColors.length)];
+          
+          if (currentMission === 'limestone' && Math.random() < 0.4) {
+            p.className = "text-[11px] opacity-80 select-none";
+            p.innerText = "🐚";
+          }
+          wrapper.appendChild(p);
+        }
+
+        if (hasFossil) {
+          const fossilDiv = document.createElement("div");
+          fossilDiv.className = "absolute bottom-6 left-1/3 text-2xl animate-bounce";
+          fossilDiv.innerText = "🦴";
+          wrapper.appendChild(fossilDiv);
+        }
+
+        container.appendChild(wrapper);
+      } else {
+        const wrapper = document.createElement("div");
+        wrapper.className = "w-full h-full flex flex-col justify-end items-center px-1 relative transition-all overflow-hidden";
+        
+        const heightPercent = stageCount === 1 ? 'h-[110px]' : (stageCount === 2 ? 'h-[85px]' : 'h-[65px]');
+        
+        const rockBox = document.createElement("div");
+        rockBox.className = `w-full ${heightPercent} transition-all duration-300 rounded relative overflow-hidden flex flex-col justify-end shadow-md border border-slate-700`;
+        
+        if (currentMission === 'conglomerate') {
+          rockBox.className += " bg-stone-700";
+          const gravels = [
+            { left: '10%', bottom: '5px', size: 'w-10 h-10', bg: 'bg-stone-500' },
+            { right: '10%', bottom: '20px', size: 'w-12 h-12', bg: 'bg-stone-600' },
+            { left: '35%', bottom: '35px', size: 'w-8 h-8', bg: 'bg-stone-400' },
+            { right: '40%', bottom: '2px', size: 'w-9 h-9', bg: 'bg-stone-500' }
+          ];
+          gravels.forEach(g => {
+            const gravel = document.createElement("div");
+            gravel.className = `absolute ${g.bg} rounded-full border border-stone-800/80 ${g.size} shadow-inner`;
+            if (g.left) gravel.style.left = g.left;
+            if (g.right) gravel.style.right = g.right;
+            gravel.style.bottom = g.bottom;
+            rockBox.appendChild(gravel);
+          });
+        } 
+        else if (currentMission === 'sandstone') {
+          rockBox.className += " bg-amber-600 flex flex-col justify-between";
+          for (let i = 0; i < 3; i++) {
+            const sandLayer = document.createElement("div");
+            sandLayer.className = `w-full h-1/3 border-b border-amber-700/50 flex justify-around items-center opacity-90 ${i % 2 === 0 ? 'bg-amber-500' : 'bg-yellow-600'}`;
+            for (let j = 0; j < 5; j++) {
+              const grain = document.createElement("div");
+              grain.className = "w-1 h-1 bg-amber-800 rounded-full opacity-60";
+              sandLayer.appendChild(grain);
+            }
+            rockBox.appendChild(sandLayer);
+          }
+        } 
+        else if (currentMission === 'shale') {
+          rockBox.className += " bg-yellow-950 flex flex-col justify-end";
+          for (let i = 0; i < 8; i++) {
+            const mudLayer = document.createElement("div");
+            mudLayer.className = `w-full h-[6px] border-b border-yellow-950/40 ${i % 2 === 0 ? 'bg-amber-900' : 'bg-yellow-900'}`;
+            rockBox.appendChild(mudLayer);
+          }
+        } 
+        else if (currentMission === 'limestone') {
+          rockBox.className += " bg-emerald-700";
+          const shellPositions = [
+            { left: '15%', bottom: '5px' },
+            { right: '20%', bottom: '25px' },
+            { left: '50%', bottom: '12px' },
+            { right: '45%', bottom: '2px' }
+          ];
+          shellPositions.forEach(s => {
+            const shell = document.createElement("div");
+            shell.className = "absolute text-xs opacity-75 select-none";
+            shell.innerText = "🐚";
+            shell.style.left = s.left || 'auto';
+            shell.style.right = s.right || 'auto';
+            shell.style.bottom = s.bottom;
+            rockBox.appendChild(shell);
+          });
+        }
+
+        if (hasFossil) {
+          const fossil = document.createElement("div");
+          fossil.className = "absolute text-2xl z-10 animate-pulse drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]";
+          fossil.innerText = "🦴";
+          fossil.style.left = "35%";
+          fossil.style.bottom = "12px";
+          rockBox.appendChild(fossil);
+        }
+
+        wrapper.appendChild(rockBox);
+        container.appendChild(wrapper);
+      }
+    }
+
+    // [압축 밟기 클릭]
+    function tryCompaction() {
+      if (!isPointerMoving) return;
+
+      const perfectMin = 42;
+      const perfectMax = 58;
+      const goodMin = 20;
+      const goodMax = 80;
+
+      const pos = pointerPosition;
+      const feedback = document.getElementById("compaction-feedback");
+      const piston = document.getElementById("presser-piston");
+
+      piston.style.transform = "translateY(90px)";
+      setTimeout(() => {
+        piston.style.transform = "translateY(0px)";
+      }, 150);
+
+      if (pos >= perfectMin && pos <= perfectMax) {
+        compactionSuccessCount++;
+        playAudioTone('press-perfect');
+        feedback.innerText = "⚡ PERFECT!!! 강력한 지구 압축 성공!";
+        feedback.className = "text-center text-xl font-black text-emerald-400 animate-bounce";
+        renderCylinderParticles(true, compactionSuccessCount);
+      } else if (pos >= goodMin && pos <= goodMax) {
+        compactionSuccessCount++;
+        playAudioTone('press-perfect');
+        feedback.innerText = "👍 GOOD! 압축이 무사히 진행됩니다!";
+        feedback.className = "text-center text-xl font-bold text-yellow-400";
+        renderCylinderParticles(true, compactionSuccessCount);
+      } else {
+        playAudioTone('buzzer');
+        feedback.innerText = "❌ MISS! 힘이 어긋나 부서졌습니다! 다시!";
+        feedback.className = "text-center text-xl font-bold text-red-500 animate-shake";
+        const cyl = document.getElementById("rock-cylinder-contents");
+        cyl.classList.add("animate-shake");
+        setTimeout(() => cyl.classList.remove("animate-shake"), 300);
+      }
+
+      document.getElementById("compaction-success-count").innerText = `${compactionSuccessCount} / 3 회`;
+
+      if (compactionSuccessCount >= 3) {
+        isPointerMoving = false;
+        cancelAnimationFrame(timingAnimationFrameId);
+        window.removeEventListener('keydown', handleSpaceKey);
+        
+        setTimeout(() => {
+          document.getElementById("screen-stage2").classList.add("hidden");
+          document.getElementById("screen-stage3").classList.remove("hidden");
+          startStage3();
+        }, 1500);
+      }
+    }
+
+    // [STAGE 3] 최종 스캐너 및 퀴즈
+    function startStage3() {
+      document.getElementById("stage3-score").innerText = score + " 점";
+
+      let rockNameKo = '';
+      if (currentMission === 'conglomerate') rockNameKo = '역암';
+      else if (currentMission === 'sandstone') rockNameKo = '사암';
+      else if (currentMission === 'shale') rockNameKo = '이암';
+      else if (currentMission === 'limestone') rockNameKo = '석회암';
+      document.getElementById("stage3-rock-badge").innerText = rockNameKo;
+
+      const viewer = document.getElementById("scanned-rock-viewer");
+      viewer.innerHTML = "";
+
+      const scanBlock = document.createElement("div");
+      scanBlock.className = "w-full h-full flex flex-col justify-center items-center relative overflow-hidden p-4 bg-slate-950/80 min-h-[220px]";
+      
+      const finalRock = document.createElement("div");
+      finalRock.className = "w-52 h-32 rounded-xl border-2 border-slate-700 relative overflow-hidden shadow-2xl transition transform duration-500 hover:scale-105";
+
+      if (currentMission === 'conglomerate') {
+        finalRock.className += " bg-stone-700";
+        const gravels = [
+          { left: '10px', top: '15px', size: 'w-12 h-12', bg: 'bg-stone-500' },
+          { right: '15px', bottom: '10px', size: 'w-14 h-14', bg: 'bg-stone-600' },
+          { left: '60px', top: '40px', size: 'w-10 h-10', bg: 'bg-stone-400' },
+          { right: '50px', top: '12px', size: 'w-8 h-8', bg: 'bg-stone-500' }
+        ];
+        gravels.forEach(g => {
+          const gr = document.createElement("div");
+          gr.className = `absolute ${g.bg} rounded-full border border-stone-800 ${g.size} shadow-inner`;
+          if (g.left) gr.style.left = g.left;
+          if (g.right) gr.style.right = g.right;
+          if (g.top) gr.style.top = g.top;
+          if (g.bottom) gr.style.bottom = g.bottom;
+          finalRock.appendChild(gr);
+        });
+      } 
+      else if (currentMission === 'sandstone') {
+        finalRock.className += " bg-amber-600 flex flex-col justify-between";
+        for (let i = 0; i < 4; i++) {
+          const sandLayer = document.createElement("div");
+          sandLayer.className = `w-full h-1/4 border-b border-amber-700/40 flex justify-around items-center opacity-95 ${i % 2 === 0 ? 'bg-amber-500' : 'bg-yellow-600'}`;
+          for (let j = 0; j < 8; j++) {
+            const grain = document.createElement("div");
+            grain.className = "w-1.5 h-1.5 bg-amber-900 rounded-full opacity-60";
+            finalRock.appendChild(grain);
+          }
+          finalRock.appendChild(sandLayer);
+        }
+      } 
+      else if (currentMission === 'shale') {
+        finalRock.className += " bg-yellow-950 flex flex-col justify-end";
+        for (let i = 0; i < 14; i++) {
+          const mudLayer = document.createElement("div");
+          mudLayer.className = `w-full h-[6px] border-b border-yellow-950/40 ${i % 2 === 0 ? 'bg-amber-800' : 'bg-yellow-900'}`;
+          finalRock.appendChild(mudLayer);
+        }
+      } 
+      else if (currentMission === 'limestone') {
+        finalRock.className += " bg-emerald-700";
+        const shellPositions = [
+          { left: '15px', top: '15px' },
+          { right: '25px', bottom: '15px' },
+          { left: '70px', top: '45px' },
+          { right: '65px', top: '15px' },
+          { left: '35px', bottom: '15px' }
+        ];
+        shellPositions.forEach(s => {
+          const shell = document.createElement("div");
+          shell.className = "absolute text-base opacity-80 select-none";
+          shell.innerText = "🐚";
+          if (s.left) shell.style.left = s.left;
+          if (s.right) shell.style.right = s.right;
+          if (s.top) shell.style.top = s.top;
+          if (s.bottom) shell.style.bottom = s.bottom;
+          finalRock.appendChild(shell);
+        });
+      }
+
+      if (hasFossil) {
+        const fossil = document.createElement("div");
+        fossil.className = "absolute text-3xl z-10 animate-pulse drop-shadow-[0_4px_6px_rgba(0,0,0,0.9)]";
+        fossil.innerText = "🦴";
+        fossil.style.left = "42%";
+        fossil.style.top = "35%";
+        finalRock.appendChild(fossil);
+      }
+
+      scanBlock.appendChild(finalRock);
+      viewer.appendChild(scanBlock);
+
+      const targetData = rockQuestions[currentMission];
+      document.getElementById("rock-data-type").innerText = targetData.name.toUpperCase();
+      
+      let rockDescText = "";
+      if (currentMission === 'conglomerate') {
+        rockDescText = "모래/진흙 틈새에 거대하고 무거운 자갈(알갱이 아주 큼)이 박혀 굳은 역암입니다.";
+      } else if (currentMission === 'sandstone') {
+        rockDescText = "까슬까슬한 모래알(알갱이 보통 크기)이 오밀조밀하게 굳어 쌓여 단단한 사암입니다.";
+      } else if (currentMission === 'shale') {
+        rockDescText = "부드럽고 미세한 진흙(알갱이 극히 작음)이 아주 촘촘하게 압축되어 매끄러운 이암입니다.";
+      } else if (currentMission === 'limestone') {
+        rockDescText = "해양 생물의 조개껍데기 성분들이 오랜 시간 침전 압축되어 완성된 백록색의 석회암입니다.";
+      }
+      
+      document.getElementById("scan-description-text").innerText = `${rockDescText} ${hasFossil ? '지층 사이에 공룡 뼈 화석(🦴) 흔적이 선명합니다.' : '아쉽게도 공룡 화석은 포함되지 않았습니다.'}`;
+
+      const container = document.getElementById("quiz-options-container");
+      container.innerHTML = "";
+
+      const optionsPool = targetData.options.filter(opt => {
+        if (opt.fossilRequired === undefined) return true;
+        return opt.fossilRequired === hasFossil;
+      });
+
+      const finalOptions = shuffleArray([...optionsPool]);
+
+      finalOptions.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left bg-slate-950 hover:bg-slate-800 border-2 border-slate-800 hover:border-slate-700 p-4 rounded-xl flex items-center space-x-4 transition transform active:scale-95";
+        
+        const numBadge = document.createElement("span");
+        numBadge.className = "w-7 h-7 bg-slate-800 text-slate-300 font-bold text-sm rounded-full flex items-center justify-center border border-slate-700 shrink-0";
+        numBadge.innerText = idx + 1;
+        
+        const label = document.createElement("span");
+        label.className = "font-bold text-slate-200 text-sm md:text-base";
+        label.innerText = opt.text;
+
+        btn.appendChild(numBadge);
+        btn.appendChild(label);
+
+        btn.onclick = () => checkQuizAnswer(opt.correct, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(isCorrect, buttonElement) {
+      if (isCorrect) {
+        playAudioTone('victory');
+        buttonElement.classList.remove("border-slate-800");
+        buttonElement.classList.add("border-emerald-500", "bg-emerald-950/20");
+        stopBGM();
+
+        setTimeout(() => {
+          document.getElementById("screen-stage3").classList.add("hidden");
+          document.getElementById("screen-outro").classList.remove("hidden");
+          
+          const targetData = rockQuestions[currentMission];
+          document.getElementById("report-rock-name").innerText = `${targetData.name}`;
+          
+          let particleDetail = "";
+          if (currentMission === 'conglomerate') particleDetail = "커다란 자갈 입자 중심";
+          else if (currentMission === 'sandstone') particleDetail = "중간 크기의 모래 입자";
+          else if (currentMission === 'shale') particleDetail = "매우 고운 미세 진흙 입자";
+          else if (currentMission === 'limestone') particleDetail = "조개껍데기 및 석회 유해";
+          
+          document.getElementById("report-particle-type").innerText = particleDetail;
+          document.getElementById("report-stripe-type").innerText = "압축된 나란한 줄무늬 (층리)";
+          document.getElementById("report-fossil-included").innerText = hasFossil ? "공룡 뼈 화석 포함됨 (🦴)" : "화석 흔적 없음";
+          
+          document.getElementById("report-score").innerText = score + " 점";
+        }, 1200);
+
+      } else {
+        playAudioTone('buzzer');
+        buttonElement.classList.remove("border-slate-800");
+        buttonElement.classList.add("border-red-500", "bg-red-950/20");
+        buttonElement.classList.add("animate-shake");
+        setTimeout(() => buttonElement.classList.remove("animate-shake"), 300);
+      }
+    }
+
+    function goToOutroLesson() {
+      playAudioTone('click');
+      document.getElementById("screen-outro").classList.add("hidden");
+      document.getElementById("screen-lesson").classList.remove("hidden");
+    }
+
+    function restartGame() {
+      playAudioTone('click');
+      stopBGM();
+      document.getElementById("screen-outro").classList.add("hidden");
+      document.getElementById("screen-lesson").classList.add("hidden");
+      document.getElementById("screen-intro").classList.remove("hidden");
+    }
+
+    // 헬퍼: 배열 무작위 셔플 (RULE 2 관련 무작위 퀴즈 배치 활용용 내부 모듈 스코프 선언)
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // 전역 바인딩 구성 (type="module" 영역 밖의 HTML inline 대응 전역 노출 기법)
+    window.startMission = startMission;
+    window.startGameLoop = startGameLoop;
+    window.tryCompaction = tryCompaction;
+    window.checkQuizAnswer = checkQuizAnswer;
+    window.goToOutroLesson = goToOutroLesson;
+    window.restartGame = restartGame;
+    window.retryStage1 = retryStage1;
+    window.submitScore = submitScore;
+    window.showRankingModal = showRankingModal;
+    window.closeRankingModal = closeRankingModal;
+  </script>
+</body>
+</html>
