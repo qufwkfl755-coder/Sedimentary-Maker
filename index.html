@@ -693,183 +693,6 @@
     window.startBGM = startBGM;
     window.stopBGM = stopBGM;
     window.playAudioTone = playAudioTone;
-  </script>
-
-  <!-- Firebase 및 메인 게임 엔진 연동 스크립트 -->
-  <script type="module">
-    // Firebase CDN 모듈 가져오기
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    // 글로벌 환경 변수 가져오기 (RULE 1 & 3 관련 환경 구성)
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-      apiKey: "AIzaSyA2UDSBriOte7N6uucWZ-ao7_NBFVWTIxI", // 플레이 전용 토큰 대체용 빈 스트링 유지
-      authDomain: "sedimentary-rock-factory.firebaseapp.com",
-      projectId: "sedimentary-rock-factory",
-      storageBucket: "sedimentary-rock-factory.firebasestorage.app",
-      messagingSenderId: "177294885521",
-      appId: "1:177294885521:web:e4ff9c6d0b54adfbd5f530",
-      measurementId: "G-NF48JNN44L"
-    };
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sedimentary-rock-factory-game';
-
-    // Firebase 시스템 구동
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let currentUser = null;
-    let rankingsList = [];
-
-    // 익명 Auth 연동 및 데이터 리스너 수립 (RULE 3)
-    const initAuthAndSync = async () => {
-      try {
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (e) {
-        console.error("Authentication init failed, retrying...", e);
-      }
-    };
-    initAuthAndSync();
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (user) {
-        // 실시간 랭킹 리스너 수립 (RULE 1)
-        syncRankings();
-      }
-    });
-
-    // 실시간 온라인 랭킹 수집 및 인메모리 정렬 기법 (RULE 2 관련 오버헤드 방지)
-    function syncRankings() {
-      if (!currentUser) return;
-      const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
-      
-      onSnapshot(rankingsCol, (snapshot) => {
-        rankingsList = [];
-        snapshot.forEach((doc) => {
-          rankingsList.push(doc.data());
-        });
-        // 자바스크립트 메모리 내 정렬 (RULE 2 수립)
-        rankingsList.sort((a, b) => b.score - a.score);
-        updateRankingUI();
-      }, (error) => {
-        console.error("Firestore sync failed: ", error);
-      });
-    }
-
-    // [RANKING UI RENDERER]
-    function updateRankingUI() {
-      const listContainer = document.getElementById("ranking-list");
-      listContainer.innerHTML = "";
-
-      const top10 = rankingsList.slice(0, 10);
-
-      if (top10.length === 0) {
-        listContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-sm">아직 등록된 요원 점수가 없습니다.<br>첫 번째 전당의 주인공이 되어 보세요! 🥇</p>`;
-        return;
-      }
-
-      top10.forEach((item, index) => {
-        const row = document.createElement("div");
-        row.className = "flex justify-between items-center bg-slate-950/60 border border-slate-800 p-3 rounded-xl";
-        
-        let rankBadge = `<span class="text-slate-400 font-bold text-sm w-6 text-center">${index + 1}</span>`;
-        if (index === 0) rankBadge = `🥇`;
-        else if (index === 1) rankBadge = `🥈`;
-        else if (index === 2) rankBadge = `🥉`;
-
-        row.innerHTML = `
-          <div class="flex items-center space-x-3">
-            <span class="text-lg shrink-0">${rankBadge}</span>
-            <div>
-              <div class="font-extrabold text-slate-100">${escapeHtml(item.name)}</div>
-              <div class="text-[10px] text-slate-500 font-mono">제작 암석: ${item.rockType}</div>
-            </div>
-          </div>
-          <div class="text-right">
-            <span class="font-black text-amber-400 font-mono text-base">${item.score}</span>
-            <span class="text-[10px] text-slate-500 ml-0.5">점</span>
-          </div>
-        `;
-        listContainer.appendChild(row);
-      });
-    }
-
-    // 토스트 팝업 띄우기 함수
-    function showToast(msg, isSuccess = true) {
-      const toast = document.getElementById("toast-message");
-      const icon = document.getElementById("toast-icon");
-      const text = document.getElementById("toast-text");
-      
-      icon.innerText = isSuccess ? "✨" : "⚠️";
-      text.innerText = msg;
-      
-      toast.classList.remove("opacity-0", "pointer-events-none");
-      toast.classList.add("opacity-100");
-      setTimeout(() => {
-        toast.classList.remove("opacity-100");
-        toast.classList.add("opacity-0", "pointer-events-none");
-      }, 2500);
-    }
-
-    // 데이터 등록 로직
-    async function submitScore() {
-      const nameInput = document.getElementById("player-name-input");
-      const name = nameInput.value.trim();
-      
-      if (!name) {
-        showToast("탐정 이름을 입력해 주세요!", false);
-        return;
-      }
-
-      if (!currentUser) {
-        showToast("데이터베이스 연결 세션이 끊겼습니다. 다시 시도해 주세요.", false);
-        return;
-      }
-
-      try {
-        const submitBtn = document.querySelector("#score-submit-container button");
-        if (submitBtn) submitBtn.disabled = true;
-
-        const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
-        await addDoc(rankingsCol, {
-          name: name,
-          score: score,
-          rockType: rockQuestions[currentMission].name,
-          timestamp: Date.now()
-        });
-
-        showToast("명예의 전당에 성공적으로 등록되었습니다! 🎉");
-        document.getElementById("score-submit-container").classList.add("hidden");
-      } catch (err) {
-        console.error(err);
-        showToast("랭킹 등록 중 네트워크 오류가 발생했습니다.", false);
-      }
-    }
-
-    function showRankingModal() {
-      playAudioTone('click');
-      document.getElementById("ranking-modal").classList.remove("hidden");
-    }
-
-    function closeRankingModal() {
-      playAudioTone('click');
-      document.getElementById("ranking-modal").classList.add("hidden");
-    }
-
-    function escapeHtml(text) {
-      return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
 
     // 전역 상태 정의
     let currentMission = 'sandstone'; // conglomerate, sandstone, shale, limestone
@@ -886,6 +709,11 @@
     let score = 1000;
     let scoreInterval = null;
     let scoreFloatingTexts = [];
+
+    // 스마트보드 터치 이동 상태 플래그 (FIX: 이전에 선언되지 않아 updateGame()에서 ReferenceError 발생 원인이었음)
+    let isMovingLeft = false;
+    let isMovingRight = false;
+    let touchControlsInitialized = false;
 
     // 캔버스 관련
     const canvas = document.getElementById("game-canvas");
@@ -1027,6 +855,8 @@
       hasFossil = false;
       isGameOver = false;
       particles = [];
+      isMovingLeft = false;
+      isMovingRight = false;
 
       // 화면 전환
       document.getElementById("screen-intro").classList.add("hidden");
@@ -1095,6 +925,39 @@
     }
     function handleKeyUp(e) {
       keys[e.key] = false;
+    }
+
+    // (FIX) 이전에는 startGameLoop()에서 호출만 되고 정의가 누락되어 있어
+    // 호출 시점에 ReferenceError가 발생, 그 아래 updateGame()과 점수 타이머가
+    // 전혀 실행되지 않아 STAGE 1 게임이 시작되지 않는 치명적 오류가 있었습니다.
+    // 좌/우 버튼에 마우스 및 터치 이벤트를 바인딩하여 isMovingLeft/isMovingRight 플래그를 제어합니다.
+    function setupTouchControls() {
+      if (touchControlsInitialized) return; // 재시작 시 리스너 중복 등록 방지
+      touchControlsInitialized = true;
+
+      const leftBtn = document.getElementById('btn-move-left');
+      const rightBtn = document.getElementById('btn-move-right');
+
+      const pressLeft = (e) => { e.preventDefault(); isMovingLeft = true; };
+      const releaseLeft = (e) => { e.preventDefault(); isMovingLeft = false; };
+      const pressRight = (e) => { e.preventDefault(); isMovingRight = true; };
+      const releaseRight = (e) => { e.preventDefault(); isMovingRight = false; };
+
+      // 마우스(스마트보드 터치펜 포함) 이벤트
+      leftBtn.addEventListener('mousedown', pressLeft);
+      leftBtn.addEventListener('mouseup', releaseLeft);
+      leftBtn.addEventListener('mouseleave', releaseLeft);
+      rightBtn.addEventListener('mousedown', pressRight);
+      rightBtn.addEventListener('mouseup', releaseRight);
+      rightBtn.addEventListener('mouseleave', releaseRight);
+
+      // 터치 이벤트 (모바일/태블릿/스마트보드)
+      leftBtn.addEventListener('touchstart', pressLeft, { passive: false });
+      leftBtn.addEventListener('touchend', releaseLeft);
+      leftBtn.addEventListener('touchcancel', releaseLeft);
+      rightBtn.addEventListener('touchstart', pressRight, { passive: false });
+      rightBtn.addEventListener('touchend', releaseRight);
+      rightBtn.addEventListener('touchcancel', releaseRight);
     }
 
     // 수집 루프 업데이트
@@ -1763,7 +1626,39 @@
       return array;
     }
 
-    // 전역 바인딩 구성
+    // 랭킹 모달 열기/닫기 (Firebase 연동과 무관하게 항상 동작)
+    function showRankingModal() {
+      playAudioTone('click');
+      document.getElementById("ranking-modal").classList.remove("hidden");
+    }
+
+    function closeRankingModal() {
+      playAudioTone('click');
+      document.getElementById("ranking-modal").classList.add("hidden");
+    }
+
+
+    // 랭킹 등록 기본(안전) 처리기: Firebase 모듈이 성공적으로 로드되면
+    // 아래쪽 모듈 스크립트가 로드에 성공하면 이 함수를 실제 구현으로 덮어씁니다.
+    // 모듈 로드가 실패(오프라인, CORS, 네트워크 차단 등)하더라도 버튼이
+    // 조용히 먹통이 되지 않고 안내 메시지를 보여주도록 하는 안전장치입니다.
+    window.submitScore = function () {
+      const toast = document.getElementById("toast-message");
+      const icon = document.getElementById("toast-icon");
+      const text = document.getElementById("toast-text");
+      if (toast && icon && text) {
+        icon.innerText = "⚠️";
+        text.innerText = "온라인 랭킹 기능을 사용할 수 없습니다. 게임은 계속 즐기실 수 있어요!";
+        toast.classList.remove("opacity-0", "pointer-events-none");
+        toast.classList.add("opacity-100");
+        setTimeout(() => {
+          toast.classList.remove("opacity-100");
+          toast.classList.add("opacity-0", "pointer-events-none");
+        }, 3000);
+      }
+    };
+
+    // 전역 바인딩 구성 (핵심 게임 로직 - Firebase 모듈 로드 여부와 무관하게 항상 등록됨)
     window.startMission = startMission;
     window.startGameLoop = startGameLoop;
     window.tryCompaction = tryCompaction;
@@ -1771,9 +1666,181 @@
     window.goToOutroLesson = goToOutroLesson;
     window.restartGame = restartGame;
     window.retryStage1 = retryStage1;
-    window.submitScore = submitScore;
     window.showRankingModal = showRankingModal;
     window.closeRankingModal = closeRankingModal;
+  </script>
+
+  <script type="module">
+    // 참고: 아래 Firebase 코드는 온라인 명예의 전당(랭킹) 기능 전용입니다.
+    // 게임 자체(미션 선택, 수집, 압축, 퀴즈)는 위쪽 일반 스크립트에서 독립적으로
+    // 동작하므로, 아래 모듈이 로드에 실패해도 게임 플레이에는 영향이 없습니다.
+    // Firebase CDN 모듈 가져오기
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 글로벌 환경 변수 가져오기 (RULE 1 & 3 관련 환경 구성)
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+      apiKey: "AIzaSyA2UDSBriOte7N6uucWZ-ao7_NBFVWTIxI", // 플레이 전용 토큰 대체용 빈 스트링 유지
+      authDomain: "sedimentary-rock-factory.firebaseapp.com",
+      projectId: "sedimentary-rock-factory",
+      storageBucket: "sedimentary-rock-factory.firebasestorage.app",
+      messagingSenderId: "177294885521",
+      appId: "1:177294885521:web:e4ff9c6d0b54adfbd5f530",
+      measurementId: "G-NF48JNN44L"
+    };
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sedimentary-rock-factory-game';
+
+    // Firebase 시스템 구동
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let rankingsList = [];
+
+    // 익명 Auth 연동 및 데이터 리스너 수립 (RULE 3)
+    const initAuthAndSync = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (e) {
+        console.error("Authentication init failed, retrying...", e);
+      }
+    };
+    initAuthAndSync();
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        // 실시간 랭킹 리스너 수립 (RULE 1)
+        syncRankings();
+      }
+    });
+
+    // 실시간 온라인 랭킹 수집 및 인메모리 정렬 기법 (RULE 2 관련 오버헤드 방지)
+    function syncRankings() {
+      if (!currentUser) return;
+      const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
+      
+      onSnapshot(rankingsCol, (snapshot) => {
+        rankingsList = [];
+        snapshot.forEach((doc) => {
+          rankingsList.push(doc.data());
+        });
+        // 자바스크립트 메모리 내 정렬 (RULE 2 수립)
+        rankingsList.sort((a, b) => b.score - a.score);
+        updateRankingUI();
+      }, (error) => {
+        console.error("Firestore sync failed: ", error);
+      });
+    }
+
+    // [RANKING UI RENDERER]
+    function updateRankingUI() {
+      const listContainer = document.getElementById("ranking-list");
+      listContainer.innerHTML = "";
+
+      const top10 = rankingsList.slice(0, 10);
+
+      if (top10.length === 0) {
+        listContainer.innerHTML = `<p class="text-center text-slate-500 py-6 text-sm">아직 등록된 요원 점수가 없습니다.<br>첫 번째 전당의 주인공이 되어 보세요! 🥇</p>`;
+        return;
+      }
+
+      top10.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "flex justify-between items-center bg-slate-950/60 border border-slate-800 p-3 rounded-xl";
+        
+        let rankBadge = `<span class="text-slate-400 font-bold text-sm w-6 text-center">${index + 1}</span>`;
+        if (index === 0) rankBadge = `🥇`;
+        else if (index === 1) rankBadge = `🥈`;
+        else if (index === 2) rankBadge = `🥉`;
+
+        row.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <span class="text-lg shrink-0">${rankBadge}</span>
+            <div>
+              <div class="font-extrabold text-slate-100">${escapeHtml(item.name)}</div>
+              <div class="text-[10px] text-slate-500 font-mono">제작 암석: ${item.rockType}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="font-black text-amber-400 font-mono text-base">${item.score}</span>
+            <span class="text-[10px] text-slate-500 ml-0.5">점</span>
+          </div>
+        `;
+        listContainer.appendChild(row);
+      });
+    }
+
+    // 토스트 팝업 띄우기 함수
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById("toast-message");
+      const icon = document.getElementById("toast-icon");
+      const text = document.getElementById("toast-text");
+      
+      icon.innerText = isSuccess ? "✨" : "⚠️";
+      text.innerText = msg;
+      
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 2500);
+    }
+
+    // 데이터 등록 로직
+    async function submitScore() {
+      const nameInput = document.getElementById("player-name-input");
+      const name = nameInput.value.trim();
+      
+      if (!name) {
+        showToast("탐정 이름을 입력해 주세요!", false);
+        return;
+      }
+
+      if (!currentUser) {
+        showToast("데이터베이스 연결 세션이 끊겼습니다. 다시 시도해 주세요.", false);
+        return;
+      }
+
+      try {
+        const submitBtn = document.querySelector("#score-submit-container button");
+        if (submitBtn) submitBtn.disabled = true;
+
+        const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
+        await addDoc(rankingsCol, {
+          name: name,
+          score: score,
+          rockType: rockQuestions[currentMission].name,
+          timestamp: Date.now()
+        });
+
+        showToast("명예의 전당에 성공적으로 등록되었습니다! 🎉");
+        document.getElementById("score-submit-container").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        showToast("랭킹 등록 중 네트워크 오류가 발생했습니다.", false);
+      }
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+
+    // 랭킹 등록은 Firebase 모듈 로드에 성공했을 때만 실제 구현으로 교체됩니다.
+    window.submitScore = submitScore;
   </script>
 </body>
 </html>
