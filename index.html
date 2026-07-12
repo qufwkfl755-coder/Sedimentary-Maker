@@ -237,7 +237,7 @@
     <div id="screen-stage2" class="hidden w-full bg-slate-900 rounded-2xl border-2 border-slate-800 p-6 shadow-2xl flex flex-col space-y-6">
       <div class="border-b border-slate-800 pb-3 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
         <div>
-          <span class="bg-indigo-500 text-white text-xs font-black px-2.5 py-1 rounded">STAGE 2: 다지기 & 단단하게 굳히기</span>
+          <span class="bg-indigo-500 text-white text-xs font-black px-2.5 py-1 rounded">STAGE 2: 다지기 &amp; 단단하게 굳히기</span>
           <h2 class="text-2xl font-bold text-slate-100 mt-1">지구 압축 프레스! 타이밍에 맞춰 밟으세요!</h2>
         </div>
         <!-- Stage 2 상단 보드에도 내가 현재 작업 중인 목표 암석 배지를 명확하게 표시 -->
@@ -709,8 +709,8 @@
       projectId: "sedimentary-rock-factory",
       storageBucket: "sedimentary-rock-factory.firebasestorage.app",
       messagingSenderId: "177294885521",
-      appId: "1:177294885521:web:e4ff9c6d0b54adfbd5f530"
-       measurementId: "G-NF48JNN44L"
+      appId: "1:177294885521:web:e4ff9c6d0b54adfbd5f530",
+      measurementId: "G-NF48JNN44L"
     };
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'sedimentary-rock-factory-game';
 
@@ -1066,7 +1066,7 @@
       basketX = canvas.width / 2 - basketWidth / 2;
       isGameOver = false;
       
-      // 수집 레이스 시작과 동시에 긴장감 넘치는 빠른 BGM 가동!
+      // 수집 레이스 시작과 동시에 BGM 가동!
       startBGM();
 
       // 키보드 리스너 등록
@@ -1088,33 +1088,6 @@
           document.getElementById("score-display").innerText = score;
         }
       }, 1000);
-    }
-
-    // 스마트보드 터치 버튼 제어
-    let isMovingLeft = false;
-    let isMovingRight = false;
-    
-    function setupTouchControls() {
-      const leftBtn = document.getElementById("btn-move-left");
-      const rightBtn = document.getElementById("btn-move-right");
-
-      // 마우스/터치 다운
-      const startLeft = (e) => { e.preventDefault(); isMovingLeft = true; };
-      const stopLeft = (e) => { e.preventDefault(); isMovingLeft = false; };
-      const startRight = (e) => { e.preventDefault(); isMovingRight = true; };
-      const stopRight = (e) => { e.preventDefault(); isMovingRight = false; };
-
-      leftBtn.addEventListener('mousedown', startLeft);
-      leftBtn.addEventListener('mouseup', stopLeft);
-      leftBtn.addEventListener('mouseleave', stopLeft);
-      leftBtn.addEventListener('touchstart', startLeft);
-      leftBtn.addEventListener('touchend', stopLeft);
-
-      rightBtn.addEventListener('mousedown', startRight);
-      rightBtn.addEventListener('mouseup', stopRight);
-      rightBtn.addEventListener('mouseleave', stopRight);
-      rightBtn.addEventListener('touchstart', startRight);
-      rightBtn.addEventListener('touchend', stopRight);
     }
 
     function handleKeyDown(e) {
@@ -1781,7 +1754,7 @@
       document.getElementById("screen-intro").classList.remove("hidden");
     }
 
-    // 헬퍼: 배열 무작위 셔플 (RULE 2 관련 무작위 퀴즈 배치 활용용 내부 모듈 스코프 선언)
+    // 헬퍼: 배열 무작위 셔플
     function shuffleArray(array) {
       for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1790,7 +1763,7 @@
       return array;
     }
 
-    // 전역 바인딩 구성 (type="module" 영역 밖의 HTML inline 대응 전역 노출 기법)
+    // 전역 바인딩 구성
     window.startMission = startMission;
     window.startGameLoop = startGameLoop;
     window.tryCompaction = tryCompaction;
